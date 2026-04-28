@@ -1,0 +1,4 @@
+interface:
+  display_name: "Undergraduate Thesis Writing"
+  short_description: "Draft a Chinese undergraduate thesis from repo and paper materials"
+  default_prompt: "Use $undergraduate-thesis-writing to draft a Chinese undergraduate thesis from the local repository, paper PDFs, and thesis template."

@@ -1,0 +1,164 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="860" viewBox="0 0 1400 860">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#355070"/>
+    </marker>
+    <marker id="arrowRed" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#bc4749"/>
+    </marker>
+    <marker id="arrowGreen" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#588157"/>
+    </marker>
+    <style>
+      .title { font: 700 28px "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; fill: #172026; }
+      .subtitle { font: 600 18px "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; fill: #31414f; }
+      .label { font: 500 16px "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; fill: #22303c; }
+      .small { font: 500 14px "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; fill: #3c4b57; }
+      .tiny { font: 500 13px "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; fill: #50606c; }
+      .panel { fill: #f7f9fb; stroke: #c8d2db; stroke-width: 2; rx: 20; }
+      .boxBlue { fill: #e7f1fb; stroke: #4f81bd; stroke-width: 2; rx: 14; }
+      .boxGreen { fill: #edf7ed; stroke: #6a994e; stroke-width: 2; rx: 14; }
+      .boxOrange { fill: #fff3e8; stroke: #f4a261; stroke-width: 2; rx: 14; }
+      .boxPurple { fill: #f3edff; stroke: #8e7dbe; stroke-width: 2; rx: 14; }
+      .boxGray { fill: #f2f4f7; stroke: #9aa7b4; stroke-width: 2; rx: 12; }
+      .dashed { fill: none; stroke: #8091a1; stroke-width: 2; stroke-dasharray: 8 6; }
+    </style>
+  </defs>
+
+  <rect x="20" y="20" width="1360" height="820" fill="#ffffff" stroke="#d7dee5" stroke-width="2" rx="24"/>
+
+  <text x="700" y="68" text-anchor="middle" class="title">RTSpatial 中 GAS / IAS 的组织关系结构图</text>
+  <text x="700" y="100" text-anchor="middle" class="subtitle">展示插入、查询与更新时底层 GAS 和顶层 IAS 的协同方式</text>
+
+  <!-- Panel 1 -->
+  <rect x="40" y="130" width="400" height="680" class="panel"/>
+  <text x="240" y="168" text-anchor="middle" class="subtitle">一、插入阶段：新增一批 AABB</text>
+
+  <rect x="85" y="210" width="130" height="70" class="boxOrange"/>
+  <text x="150" y="248" text-anchor="middle" class="label">新增 batch</text>
+  <text x="150" y="270" text-anchor="middle" class="small">AABB[k ... k+n)</text>
+
+  <rect x="265" y="210" width="130" height="70" class="boxBlue"/>
+  <text x="330" y="248" text-anchor="middle" class="label">EnvelopeToOptixAabb</text>
+  <text x="330" y="270" text-anchor="middle" class="small">语义盒 → OptixAabb</text>
+
+  <line x1="215" y1="245" x2="265" y2="245" stroke="#355070" stroke-width="3" marker-end="url(#arrow)"/>
+
+  <rect x="120" y="338" width="240" height="86" class="boxGreen"/>
+  <text x="240" y="373" text-anchor="middle" class="label">BuildAccelCustom</text>
+  <text x="240" y="397" text-anchor="middle" class="small">仅对“本批新增 AABB”构建一个 GAS</text>
+  <text x="240" y="417" text-anchor="middle" class="tiny">输出：OptixTraversableHandle = GAS_new</text>
+
+  <line x1="330" y1="280" x2="240" y2="338" stroke="#588157" stroke-width="3" marker-end="url(#arrowGreen)"/>
+
+  <rect x="80" y="486" width="140" height="86" class="boxBlue"/>
+  <text x="150" y="520" text-anchor="middle" class="label">旧批次 GAS</text>
+  <text x="150" y="543" text-anchor="middle" class="small">GAS_0 ... GAS_m</text>
+  <text x="150" y="563" text-anchor="middle" class="tiny">gas_handles_ 里已有</text>
+
+  <rect x="260" y="486" width="140" height="86" class="boxBlue"/>
+  <text x="330" y="520" text-anchor="middle" class="label">新批次 GAS</text>
+  <text x="330" y="543" text-anchor="middle" class="small">GAS_new</text>
+  <text x="330" y="563" text-anchor="middle" class="tiny">push_back 后加入列表</text>
+
+  <line x1="240" y1="424" x2="330" y2="486" stroke="#355070" stroke-width="3" marker-end="url(#arrow)"/>
+
+  <rect x="120" y="640" width="240" height="94" class="boxPurple"/>
+  <text x="240" y="676" text-anchor="middle" class="label">BuildInstanceAccel</text>
+  <text x="240" y="700" text-anchor="middle" class="small">用全部 gas_handles_ 重新构建一个 IAS</text>
+  <text x="240" y="722" text-anchor="middle" class="tiny">输出：ias_handle_ 指向新的顶层结构</text>
+
+  <line x1="150" y1="572" x2="210" y2="640" stroke="#355070" stroke-width="3" marker-end="url(#arrow)"/>
+  <line x1="330" y1="572" x2="270" y2="640" stroke="#355070" stroke-width="3" marker-end="url(#arrow)"/>
+
+  <text x="240" y="776" text-anchor="middle" class="small">结论：一批 AABB 只需建一个 GAS，</text>
+  <text x="240" y="798" text-anchor="middle" class="small">顶层 IAS 负责把所有批次统一组织起来。</text>
+
+  <!-- Panel 2 -->
+  <rect x="500" y="130" width="400" height="680" class="panel"/>
+  <text x="700" y="168" text-anchor="middle" class="subtitle">二、查询阶段：从 IAS 进入对应 GAS</text>
+
+  <rect x="625" y="206" width="150" height="82" class="boxOrange"/>
+  <text x="700" y="242" text-anchor="middle" class="label">Query(...)</text>
+  <text x="700" y="266" text-anchor="middle" class="small">params.handle = ias_handle_</text>
+
+  <rect x="625" y="338" width="150" height="82" class="boxGreen"/>
+  <text x="700" y="374" text-anchor="middle" class="label">optixTrace</text>
+  <text x="700" y="398" text-anchor="middle" class="small">先遍历顶层 IAS</text>
+
+  <line x1="700" y1="288" x2="700" y2="338" stroke="#355070" stroke-width="3" marker-end="url(#arrow)"/>
+
+  <rect x="545" y="486" width="110" height="86" class="boxPurple"/>
+  <text x="600" y="521" text-anchor="middle" class="label">Instance 0</text>
+  <text x="600" y="545" text-anchor="middle" class="small">→ GAS_0</text>
+
+  <rect x="645" y="456" width="110" height="116" class="boxPurple"/>
+  <text x="700" y="496" text-anchor="middle" class="label">Instance 1</text>
+  <text x="700" y="520" text-anchor="middle" class="small">→ GAS_1</text>
+  <text x="700" y="542" text-anchor="middle" class="tiny">命中后可用</text>
+  <text x="700" y="560" text-anchor="middle" class="tiny">optixGetInstanceId()</text>
+
+  <rect x="745" y="486" width="110" height="86" class="boxPurple"/>
+  <text x="800" y="521" text-anchor="middle" class="label">Instance 2</text>
+  <text x="800" y="545" text-anchor="middle" class="small">→ GAS_2</text>
+
+  <line x1="700" y1="420" x2="600" y2="486" stroke="#355070" stroke-width="3" marker-end="url(#arrow)"/>
+  <line x1="700" y1="420" x2="700" y2="456" stroke="#355070" stroke-width="3" marker-end="url(#arrow)"/>
+  <line x1="700" y1="420" x2="800" y2="486" stroke="#355070" stroke-width="3" marker-end="url(#arrow)"/>
+
+  <rect x="600" y="640" width="200" height="92" class="boxBlue"/>
+  <text x="700" y="675" text-anchor="middle" class="label">进入某个 GAS 内部继续遍历</text>
+  <text x="700" y="700" text-anchor="middle" class="small">再由 primitiveIndex + instanceId</text>
+  <text x="700" y="721" text-anchor="middle" class="small">恢复全局 geom_id</text>
+
+  <line x1="700" y1="572" x2="700" y2="640" stroke="#355070" stroke-width="3" marker-end="url(#arrow)"/>
+
+  <text x="700" y="776" text-anchor="middle" class="small">结论：查询入口永远是 IAS，</text>
+  <text x="700" y="798" text-anchor="middle" class="small">IAS 决定“先去哪个批次”，GAS 决定“批次内部怎么查”。</text>
+
+  <!-- Panel 3 -->
+  <rect x="960" y="130" width="400" height="680" class="panel"/>
+  <text x="1160" y="168" text-anchor="middle" class="subtitle">三、更新阶段：局部更新 GAS，再刷新 IAS</text>
+
+  <rect x="1015" y="210" width="290" height="76" class="boxOrange"/>
+  <text x="1160" y="246" text-anchor="middle" class="label">Delete / Update 输入对象 ID</text>
+  <text x="1160" y="270" text-anchor="middle" class="small">通过 prefix_sum 反推出它属于哪个 batch</text>
+
+  <rect x="1015" y="336" width="290" height="100" class="boxGreen"/>
+  <text x="1160" y="372" text-anchor="middle" class="label">touched_batch_ids_ 标记受影响批次</text>
+  <text x="1160" y="396" text-anchor="middle" class="small">同一批次多个对象只更新一次</text>
+  <text x="1160" y="418" text-anchor="middle" class="tiny">batch_id → gas_handles_[batch_id]</text>
+
+  <line x1="1160" y1="286" x2="1160" y2="336" stroke="#588157" stroke-width="3" marker-end="url(#arrowGreen)"/>
+
+  <rect x="1015" y="494" width="130" height="86" class="boxBlue"/>
+  <text x="1080" y="528" text-anchor="middle" class="label">只更新 GAS_i</text>
+  <text x="1080" y="551" text-anchor="middle" class="small">UpdateAccelCustom</text>
+  <text x="1080" y="570" text-anchor="middle" class="tiny">局部 refit</text>
+
+  <rect x="1175" y="494" width="130" height="86" class="boxPurple"/>
+  <text x="1240" y="528" text-anchor="middle" class="label">更新 IAS</text>
+  <text x="1240" y="551" text-anchor="middle" class="small">UpdateInstanceAccel</text>
+  <text x="1240" y="570" text-anchor="middle" class="tiny">保持全局入口一致</text>
+
+  <line x1="1160" y1="436" x2="1080" y2="494" stroke="#bc4749" stroke-width="3" marker-end="url(#arrowRed)"/>
+  <line x1="1160" y1="436" x2="1240" y2="494" stroke="#355070" stroke-width="3" marker-end="url(#arrow)"/>
+
+  <rect x="1035" y="642" width="250" height="88" class="boxGray"/>
+  <text x="1160" y="677" text-anchor="middle" class="label">设计收益</text>
+  <text x="1160" y="701" text-anchor="middle" class="small">不用重建所有几何的单棵大全量 BVH</text>
+  <text x="1160" y="721" text-anchor="middle" class="small">只局部修复受影响的 GAS</text>
+
+  <text x="1160" y="776" text-anchor="middle" class="small">结论：GAS 是“批次级索引”，</text>
+  <text x="1160" y="798" text-anchor="middle" class="small">IAS 是“全局级目录”。</text>
+
+  <!-- Legend -->
+  <rect x="70" y="56" width="18" height="18" class="boxOrange"/>
+  <text x="96" y="70" class="tiny">输入数据 / API 调用</text>
+  <rect x="246" y="56" width="18" height="18" class="boxGreen"/>
+  <text x="272" y="70" class="tiny">构建或更新动作</text>
+  <rect x="440" y="56" width="18" height="18" class="boxBlue"/>
+  <text x="466" y="70" class="tiny">GAS / 几何级结构</text>
+  <rect x="624" y="56" width="18" height="18" class="boxPurple"/>
+  <text x="650" y="70" class="tiny">IAS / 实例级结构</text>
+</svg>
